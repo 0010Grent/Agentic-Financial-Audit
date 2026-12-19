@@ -2,11 +2,11 @@
 
 合成公司 A 赚了 **1,000 万元**，经营现金流却是 **−300 万元**。附注提到年末赊销，能解释全部差额吗？
 
-[观看演示](docs/assets/demo.mp4) · [运行示例](#运行示例) · [查看证据链](docs/case-study.md) · [测试与局限](docs/evaluation.md)
+[观看演示](https://github.com/user-attachments/assets/9a69ef3c-6d1f-40cb-b0e7-ba45c4a39795) · [运行示例](#运行示例) · [查看证据链](docs/case-study.md) · [测试与局限](docs/evaluation.md)
 
-[![播放 60 秒无声演示，回查原表并检验附注披露时间](docs/assets/cover.png)](docs/assets/demo.mp4)
+https://github.com/user-attachments/assets/9a69ef3c-6d1f-40cb-b0e7-ba45c4a39795
 
-[独立播放页](docs/index.html)（下载后用浏览器打开） · [MP4 原片](docs/assets/demo.mp4) · 视频使用离线规则
+[独立播放页](docs/index.html)（下载后用浏览器打开） · [MP4 原片](docs/assets/demo.mp4) · 60 秒无声演示，使用离线规则
 
 ## 同一笔利润，三种证据状态
 
