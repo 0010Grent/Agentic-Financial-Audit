@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>财报排雷 · 60 秒核验演示</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0;
+      background: #f3f6fa;
+      color: #102b49;
+      font:
+        17px/1.6 -apple-system,
+        "PingFang SC",
+        sans-serif;
+    }
+    main {
+      max-width: 1120px;
+      width: 94%;
+      margin: 4vh auto;
+    }
+    h1 {
+      text-wrap: balance;
+      font-size: clamp(21px, 3vw, 34px);
+      line-height: 1.4;
+    }
+    video {
+      background: #eaf2fe;
+      width: 100%;
+      aspect-ratio: 16/9;
+      display: block;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    p {
+      color: #40566f;
+    }
+    a {
+      color: #14509c;
+    }
+    @media (prefers-color-scheme: dark) {
+      body {
+        background: #0d1726;
+        color: #f0f6ff;
+      }
+      p,
+      a {
+        color: #bad5fc;
+      }
+    }
+    nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+    button {
+      border: none;
+      border-radius: 7px;
+      background: #dfeeff;
+      color: #133d78;
+      padding: 9px 13px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #c4dcff;
+    }
+    #caption {
+      font-weight: 600;
+      margin-top: 14px;
+    }
+    @media (max-width: 540px) {
+      nav {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      button {
+        font-size: 15px;
+        padding: 10px 6px;
+      }
+      #caption {
+        min-height: 5em;
+      }
+    }
+  </style>
+  <main>
+    <h1>利润为正，经营现金流为什么是负数？</h1>
+    <p>合成公司 A · 2024 年报 · 规则版 · 无声字幕</p>
+    <video
+      controls
+      playsinline
+      preload="metadata"
+      aria-label="核对报表原值，加入模拟附注，再将信息截止日提前一天"
+      poster="assets/cover.png"
+      src="assets/demo.mp4"
+    ></video>
+    <div id="caption" aria-live="polite"></div>
+    <nav aria-label="跳转章节">
+      <button value="8">00:08 命中条件</button>
+      <button value="23">00:23 回查原表</button>
+      <button value="37">00:37 加入附注</button>
+      <button value="52">00:52 提前截止日</button>
+    </nav>
+    <a href="assets/demo.mp4">单独打开 MP4</a>
+  </main>
+  <script>
+    const captions = [
+      [0.0, "只用合成数据，核对利润与现金流为什么背离。"],
+      [2.96, "先看 2024 年三表，信息截止到 2025 年 4 月 30 日。"],
+      [8.0, "归母净利润 1,000 万元，经营现金流却是负 300 万元。"],
+      [13.0, "经营现金流除以归母净利润，净现比为 −0.30。"],
+      [17.0, "命中 D-01b。只凭这组数字，不能认定造假。"],
+      [23.0, "利润表第 3 行、第 6 列，原值为 10,000,000 元。"],
+      [28.0, "现金流量表同一报告期，原值为 −3,000,000 元。"],
+      [33.0, "三表没有给出回款明细，原因仍待核实。"],
+      [37.0, "只加一份 4 月 10 日披露的应收账款附注，再运行。"],
+      [41.0, "原值和命中项不变。附注提到年末大额赊销，部分货款尚未收回。"],
+      [46.0, "回款延后只是一种解释，还要逐笔核对期后到账记录。"],
+      [52.0, "把截止日提前到 4 月 9 日，比附注披露早一天。"],
+      [56.0, "排除当时还看不到的附注，保留异常，原因退回待核实。"],
+    ];
+    const video = document.querySelector("video");
+    const text = document.getElementById("caption");
+    function update() {
+      const cue = captions.filter((item) => item[0] <= video.currentTime).pop();
+      if (cue && text.textContent !== cue[1]) text.textContent = cue[1];
+    }
+    video.ontimeupdate = update;
+    update();
+    document.querySelectorAll("button").forEach(
+      (btn) =>
+        (btn.onclick = () => {
+          video.currentTime = Number(btn.value);
+          video.play();
+        }),
+    );
+  </script>
+</html>
