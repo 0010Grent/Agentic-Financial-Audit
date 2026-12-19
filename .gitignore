@@ -50,3 +50,6 @@ private-review/
 *.wav
 *.heic
 *.ppt*
+
+!app/sample/*.csv
+!app/sample/*.json

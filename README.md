@@ -1,104 +1,67 @@
-# 财报排雷 · 追溯利润与现金流的背离
+# 开阳 · 金融幕僚
 
-合成公司 A 赚了 **1,000 万元**，经营现金流却是 **−300 万元**。附注提到年末赊销，能解释全部差额吗？
+**面向上市公司研究的 Agentic AI 工作台**，把多轮问答、股权穿透、公告梳理和财报风险筛查串在同一条研究记录里。
 
-[观看演示](https://0010grent.github.io/Agentic-Financial-Audit/) · [运行示例](#运行示例) · [证据链](docs/case-study.md) · [测试与局限](docs/evaluation.md)
+谁通过哪些公司持有这家上市公司的股份？近几年有哪些重要公告？这些事件前后，收入、回款和存货发生了什么变化？开阳保留每次提问的研究范围，让使用者能沿着持股路径、公告日期和报表原值复核回答。
 
-https://github.com/user-attachments/assets/6a60b54d-37eb-4966-a059-d60d3d9f8d44
+[项目演示](https://0010grent.github.io/Agentic-Financial-Audit/) · [系统架构](#系统架构) · [运行示例](#运行示例)
 
-[独立播放页](https://0010grent.github.io/Agentic-Financial-Audit/) · [MP4 原片](https://0010grent.github.io/Agentic-Financial-Audit/assets/demo.mp4) · 60 秒无声演示，使用离线规则
+https://github.com/user-attachments/assets/b74ddd37-d5f6-447e-a80e-9d5417108bf8
 
-## 同一笔利润，三种证据状态
+[分章节观看原版演示](https://0010grent.github.io/Agentic-Financial-Audit/) · 03:17 · 原版工作台录屏，已剪去配置片段。
 
-**净现比始终为 −0.30。** 程序只让当时可见的证据进入解释。截止日从 4 月 10 日提前一天，报告就不再引用这份附注。
-
-[![核验台显示利润表和现金流量表第 3 行、净现比计算、应收账款附注 N1 和期后回款核查项](docs/assets/evidence.png)](docs/assets/evidence.png)
-
-| 截至 2025 年 4 月 30 日 | D-01b | 现有证据支持什么 |
-| --- | --- | --- |
-| A　只有三表 | 命中 | 利润为正、经营现金流为负。原因待核实 |
-| B　补充 4 月 10 日披露的附注 | 命中 | 赊销可能推迟回款。还要查期后到账记录 |
-| C　同一份附注改为 5 月 10 日披露 | 命中 | 截止日看不到这份附注。原因待核实 |
-
-应收账款增加了 400 万元，利润和现金流相差 1,300 万元。仅凭两个期末余额，无法知道本年赊销有多少已收回。[逐行核对金额和反例 D](docs/case-study.md)
-
-## 程序和模型各做什么
+## 系统架构
 
 ```mermaid
 flowchart TD
-    A[主体、报告期、信息截止日] --> B[程序筛选年报并记录行列]
-    B --> C[计算净现比并判断规则]
-    C -->|命中 D-01b| D[筛选已披露的相关附注]
-    C -->|未命中或无法计算| E[标明结果或缺失原因]
-    D --> F[默认规则解释]
-    D -->|显式启用| G[本地模型选择假设和备选解释]
-    G -->|调用失败或超时| F
-    G --> H[核对字段、引用编号及原句]
-    F --> H
-    H -->|模型输出不合格| F
-    H -->|通过| I[程序填入原值并输出报告]
-    E --> I
+    A[研究工作台或命令行] --> B[统一研究请求]
+    B --> C[确认公司、报告期和信息截止日]
+    C --> D[意图识别与任务规划]
+    D --> M[研究记忆检索]
+    D --> G[股权路径与公告时间线]
+    D --> F[三表取数与风险筛查]
+    M --> R[汇总结果与证据引用]
+    G --> R
+    F --> R
+    R --> V[工作台视图与结构化报告]
+    R -. 可选 .-> L[模型解释与工具调用]
 ```
 
-模型只能在限定选项里选择，无法改写报表数字。引用即使存在，也要能支持对应判断。例如，把“尚未收回”改成“已收回”，原来的假设就不能继续引用这句附注。当前校验只识别约定的模拟原句。
+| 模块 | 解决的问题 | 实现 |
+| --- | --- | --- |
+| 多轮研究与路由 | 追问“再看近三年的公告”时，沿用哪家公司和哪个研究范围？ | [研究记忆](app/memory.py)按会话和时间检索历史内容，[任务规划](app/routing_plan.py)将复合问题拆成有依赖关系的工具调用 |
+| 股权与事件图谱 | 谁直接或间接持股？哪些事件在查询日已经公开？ | [图谱引擎](app/graph.py)按有效期筛选关系，逐层计算间接持股比例，保留每条边的来源，并按披露时间整理公告 |
+| 财报风险筛查 | 收入增长有没有带来现金流？应收和存货变化是否值得核查？ | [财务模块](app/financial_skills/)从三表计算跨期指标，匹配规则、检索附注，输出风险信号、证据缺口和核查建议 |
+| 汇总与展示 | 如何从一个结论找回原始材料？ | [研究服务](app/research_service.py)合并任务状态和引用，[工作台](frontend/)展示股权图、时间线、风险卡片和证据侧栏 |
+
+**为什么保留程序计算？** 股权比例需要逐层相乘，公告需要按披露日期过滤，财报指标需要对齐年度和报表口径。这些步骤由程序执行。[可选 Agent](app/agent.py)可以调用研究工具并组织文字说明。默认离线流程不调用外部模型。
 
 ## 运行示例
 
-下载并解压仓库，进入含 `pyproject.toml` 的目录。使用 **Python 3.13**。在 macOS 或 Linux 上可直接离线运行，无需密钥、模型或第三方运行库。
+使用 Python 3.11 或更高版本，在仓库根目录运行。
 
 ```bash
-export PYTHONPATH=src
-python3.13 -m financial_audit --case A
-python3.13 -m financial_audit --case B --output report-B.json
-python3.13 -m financial_audit --case B --as-of 2025-04-09
-python3.13 -m unittest discover -s tests -v
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+python workbench.py
 ```
 
-A 的 JSON 中 `ratio` 为 `"-0.30"`，`rules.D-01b` 为 `true`，`note` 为 `null`。B 的 `report.citation` 为 `"N1"`，提前截止日后又变为 `null`。导出文件已存在时请选择新文件名。
+打开[本机首页](http://127.0.0.1:8765/)，点击“进入工作台”。网页使用固定的[合成研究材料](app/sample/)，可以分别查看持股路径、公告、财务信号和证据。按 Ctrl+C 停止服务。
 
-运行 `python3.13 -m financial_audit --serve`，打开 [本机核验台](http://127.0.0.1:8765/)。选合成公司 A，点击“运行核验”，再点金额或规则编号查看明细。用 Ctrl+C 停止服务。
-
-<details>
-<summary>安装到虚拟环境</summary>
-
-在仓库根目录另开终端运行。安装时 pip 可能需要下载构建工具。样例文件保留在仓库中。
+也可以直接从命令行查看同一份研究结果。
 
 ```bash
-python3.13 -m venv .venv
-.venv/bin/python -m pip install .
-.venv/bin/python -m financial_audit --case D
+python -m app.main
+python -m app.main --as-of 2025-04-09
+python -m app.main --full
+python -m unittest discover -s tests -v
 ```
 
-</details>
+默认样例中，B 通过 C 间接持有 A 的 56% 股份。系统同时列出两条公告和五项财务信号。把信息截止日提前至 4 月 9 日，4 月 10 日才披露的公告和附注就不再进入结果，持股路径保持不变。
 
-<details>
-<summary>可选的本地模型对照</summary>
+## 项目范围与分工
 
-在上述虚拟环境中安装可选依赖。首次下载权重约 1 GB，需联网。推理只读取指定的本地目录，样例数据不外发。
+原系统由团队共同开发。个人主要负责财务业务规则设计、三表取数、证据核对，以及财务分析模块与研究工作台的集成。
 
-```bash
-.venv/bin/python -m pip install '.[model]'
-.venv/bin/hf download Qwen/Qwen2.5-0.5B-Instruct --revision 7ae557604adf67be50417f59c2c2f167def9a775 --local-dir ../qwen-audit
-.venv/bin/python -m financial_audit --case B --model ../qwen-audit
-```
-
-检查 `report.mode` 和 `report.fallback`。默认超时 60 秒。权重缺失、执行失败或输出未通过校验时，报告标明原因并使用规则。网页只运行规则。
-
-</details>
-
-## 验证范围
-
-| 合成样例测试 | 模型解释核验 | 历史规则评测 |
-| --- | --- | --- |
-| 4/4 对照符合手算预期，33/33 项自动测试通过 | 3/3 次本地推理通过校验，未发生降级。A 与 C 的推理输入相同 | 缺少逐例结果和评测脚本，未复现 |
-
-模型选出的另一种解释是集中支付供应商货款，仍需付款明细验证。提问和阈值用同一批样例调过。[查看失败例、分母和限制](docs/evaluation.md)
-
-## 代码与范围
-
-从团队项目中提取的财报风险筛查模块。个人工作涵盖业务规则、财务取数、证据核对及模块集成。这里用独立代码重建利润与经营现金流的核验流程，保留 D-01、D-01b 和 D-03，未迁移整套评分系统。
-
-- [取数与披露日期](src/financial_audit/sources.py) · [指标、规则与报告](src/financial_audit/audit.py) · [本地模型与校验](src/financial_audit/model.py)
-- [命令行](src/financial_audit/__main__.py) · [核验台](src/financial_audit/web.py) · [合成数据](examples/synthetic/) · [测试](tests/)
-
-本例仅展示异常筛查，不能据此认定造假。代码、图文和视频为本版重新制作，未附团队原件、真实财报或模型权重。未授予开源许可。第三方依赖及模型适用各自许可。
+本仓库保留研究服务、图谱、财务分析和工作台的主流程。网页演示使用预置研究记忆和合成数据，未包含原始数据集、真实用户会话或模型配置。风险信号用于确定核查方向，间接持股比例也不能单独证明实际控制关系。

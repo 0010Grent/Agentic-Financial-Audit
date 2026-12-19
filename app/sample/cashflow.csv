@@ -1,0 +1,3 @@
+object_id,s_info_windcode,wind_code,ann_dt,report_period,statement_type,crncy_code,stot_cash_inflows_oper_act,net_cash_flows_oper_act,cash_pay_acq_const_fiolta,depr_fa_coga_dpba,cash_recp_borrow,cash_pay_dist_dpcp_int_exp,net_incr_cash_cash_equ,im_net_cash_flows_oper_act
+c1,000000.SH,000000.SH,20240315,20231231,consolidated,CNY,39000000,6400000,3000000,1200000,5000000,2500000,2100000,6400000
+c2,000000.SH,000000.SH,20250315,20241231,consolidated,CNY,34000000,-3000000,2000000,1400000,6000000,3500000,-6000000,-3000000

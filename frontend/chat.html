@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>开阳 · 金融幕僚 — 工作台</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <div class="brand"><span class="logo">开</span>开阳 · 金融幕僚</div>
+    <nav class="nav">
+      <a href="index.html">首页</a>
+      <a href="chat.html" class="active">工作台</a>
+    </nav>
+    <div class="right">合成数据 · 截至 2025-04-30</div>
+  </header>
+
+  <div class="app">
+    <!-- 左栏 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="s-head">
+        <span class="logo">开</span>
+        <div>
+          <div class="s-name">开阳 · 金融幕僚</div>
+          <div class="s-sub">合成案例</div>
+        </div>
+      </div>
+      <div class="s-list">
+        <a class="s-item" href="#ownership"><span class="tag penetration">股权穿透</span></a>
+        <a class="s-item" href="#events"><span class="tag event">事件脉络</span></a>
+        <a class="s-item" href="#audit"><span class="tag risk">财报排雷</span></a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="chat-head">
+        <div>
+          <div class="ttl">合成公司 A</div>
+          <div class="sub">固定合成问题 · 截至 2025-04-30</div>
+        </div>
+        <a class="rail-tab active" href="#rail">证据链</a>
+      </div>
+      <div class="chat-body" id="chatBody" aria-live="polite"></div>
+      <div class="chat-foot">
+        <div class="chat-input-row">
+          <input id="msgInput" aria-label="合成问题" value="核查合成公司 A 的股权、公告和财务风险" readonly />
+          <button class="send-btn" id="sendBtn">重新核查</button>
+        </div>
+      </div>
+    </main>
+
+    <aside class="rail" id="rail">
+      <div class="rail-head">
+        <div class="rail-tabs">
+          <button class="rail-tab active" id="evidence">证据链</button>
+          <button class="rail-tab" id="memory">研究记忆</button>
+        </div>
+      </div>
+      <div class="rail-body" id="railBody"></div>
+    </aside>
+  </div>
+  <script src="assets/sankey.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
