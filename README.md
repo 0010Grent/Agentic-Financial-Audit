@@ -1,12 +1,12 @@
-# 财报排雷 · 从利润与现金流的背离查到报表原值
+# 财报排雷 · 追溯利润与现金流的背离
 
 合成公司 A 赚了 **1,000 万元**，经营现金流却是 **−300 万元**。附注提到年末赊销，能解释全部差额吗？
 
-[观看演示](https://github.com/user-attachments/assets/9a69ef3c-6d1f-40cb-b0e7-ba45c4a39795) · [运行示例](#运行示例) · [查看证据链](docs/case-study.md) · [测试与局限](docs/evaluation.md)
+[观看演示](https://0010grent.github.io/Agentic-Financial-Audit/) · [运行示例](#运行示例) · [证据链](docs/case-study.md) · [测试与局限](docs/evaluation.md)
 
-https://github.com/user-attachments/assets/9a69ef3c-6d1f-40cb-b0e7-ba45c4a39795
+https://github.com/user-attachments/assets/6a60b54d-37eb-4966-a059-d60d3d9f8d44
 
-[独立播放页](docs/index.html)（下载后用浏览器打开） · [MP4 原片](docs/assets/demo.mp4) · 60 秒无声演示，使用离线规则
+[独立播放页](https://0010grent.github.io/Agentic-Financial-Audit/) · [MP4 原片](https://0010grent.github.io/Agentic-Financial-Audit/assets/demo.mp4) · 60 秒无声演示，使用离线规则
 
 ## 同一笔利润，三种证据状态
 
